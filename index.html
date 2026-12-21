@@ -462,8 +462,8 @@
   </div>
 
   <script>
-   const SUPABASE_URL = 'https://hbtohgaepughfdgxlnio.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_rcsTmkQoWhdEdjrhkZlFuw__k_fqHLl';
+    const SUPABASE_URL = 'https://hbtohgaepughfdgxlnio.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_rcsTmkQoWhdEdjrhkZlFuw__k_fqHLl';
     const LOCAL_BOARD_KEY = 'fusaha_leaderboard_v4';
 
     const ROUND_SIZE = 5;
@@ -674,7 +674,6 @@ const SUPABASE_KEY = 'sb_publishable_rcsTmkQoWhdEdjrhkZlFuw__k_fqHLl';
           headers: {
             'Content-Type': 'application/json',
             apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`,
             Prefer: 'return=minimal'
           },
           body: JSON.stringify(entry)
@@ -810,7 +809,7 @@ const SUPABASE_KEY = 'sb_publishable_rcsTmkQoWhdEdjrhkZlFuw__k_fqHLl';
       try {
         const res = await fetch(
           `${SUPABASE_URL}/rest/v1/fusaha_leaderboard?select=player_name,level,duration_sec,tries&limit=100`,
-          { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }, cache: 'no-store' }
+          { headers: { apikey: SUPABASE_KEY }, cache: 'no-store' }
         );
         if (!res.ok) throw new Error();
         renderLeaderboard(await res.json());
