@@ -220,16 +220,7 @@
       color: #071918;
     }
 
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text);
-      border: 1px solid var(--border);
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .game-card, .board-card {
+    .game-card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 22px;
@@ -329,34 +320,6 @@
     .result-box.win h2 { color: #6ee7b7; }
     .result-box.lose h2 { color: #fda4af; }
 
-    .board-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .board-head h2 { font-family: 'Amiri', 'Cairo', serif; color: var(--gold-bright); font-size: 1.55rem; }
-
-    table { width: 100%; border-collapse: collapse; }
-    th, td {
-      padding: 12px 10px;
-      text-align: right;
-      border-bottom: 1px solid rgba(145, 127, 87, 0.18);
-    }
-    th { color: var(--muted); font-size: 0.9rem; }
-    .rank-badge { color: var(--gold-bright); font-weight: 800; }
-    .lvl-tag {
-      display: inline-block;
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      background: rgba(152, 138, 107, 0.18);
-      color: var(--gold-bright);
-    }
     .status-msg { margin-top: 10px; font-size: 0.95rem; color: var(--text); font-weight: 700; }
 
     footer {
@@ -387,7 +350,6 @@
         </div>
         <div class="stats">
           <div id="playerPill" class="player-pill">المتسابق: <span id="playerPillName"></span></div>
-          <a class="btn btn-ghost" href="#fusahaBoard">قائمة الفصحاء</a>
         </div>
       </div>
     </header>
@@ -433,25 +395,6 @@
       </div>
     </section>
 
-    <section id="fusahaBoard" class="board-card">
-      <div class="board-head">
-        <h2>قائمة الفصحاء</h2>
-        <span class="chip" id="boardMode">وضع محلي مؤقت</span>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>الاسم</th>
-            <th>المستوى</th>
-            <th>الوقت المستغرق</th>
-            <th>المحاولات</th>
-          </tr>
-        </thead>
-        <tbody id="boardBody"></tbody>
-      </table>
-    </section>
-
     <footer>
       <div><strong>مضمار الفصحاء</strong> — مبادرة ملحق التربية الخاصة بمتوسطة الفرع بتبالة</div>
       <div>
@@ -462,10 +405,6 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://hbtohgaepughfdgxlnio.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_rcsTmkQoWhdEdjrhkZlFuw__k_fqHLl';
-    const LOCAL_BOARD_KEY = 'fusaha_leaderboard_v4';
-
     const ROUND_SIZE = 5;
     const LEVELS = {
       medium: { label: 'متوسط', duration: 45 },
@@ -530,8 +469,6 @@
     const resultTitle = document.getElementById('resultTitle');
     const resultSummary = document.getElementById('resultSummary');
     const claimStatus = document.getElementById('claimStatus');
-    const boardBody = document.getElementById('boardBody');
-    const boardMode = document.getElementById('boardMode');
 
     const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
 
@@ -658,34 +595,6 @@
       container.querySelectorAll('.word-btn').forEach((b) => b.classList.remove('selected'));
     }
 
-    async function saveToLeaderboard(entry) {
-      if (!hasCloud) {
-        const list = getLocalBoard();
-        list.push(entry);
-        localStorage.setItem(LOCAL_BOARD_KEY, JSON.stringify(list));
-        renderLeaderboard(list);
-        claimStatus.textContent = `تم حفظ اسم «${entry.player_name}» في قائمة الفصحاء (محليًا على هذا الجهاز).`;
-        return;
-      }
-
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/fusaha_leaderboard`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            apikey: SUPABASE_KEY,
-            Prefer: 'return=minimal'
-          },
-          body: JSON.stringify(entry)
-        });
-        if (!res.ok) throw new Error();
-        claimStatus.textContent = `مبروك! تم حفظ اسم «${entry.player_name}» في قائمة الفصحاء للجميع.`;
-        await loadLeaderboard();
-      } catch {
-        claimStatus.textContent = 'تعذّر الحفظ السحابي الآن، حاول مرة أخرى.';
-      }
-    }
-
     function onPick(side, id, btn) {
       if (!isPlaying || matchedIds.has(id)) return;
 
@@ -718,15 +627,9 @@
             clearInterval(timerId);
             resultBox.className = 'result-box win';
             resultBox.style.display = 'block';
-            resultTitle.textContent = 'لله درّك! أتممت الجولة في الوقت';
+            resultTitle.textContent = 'أتممت الجولة في الوقت';
             resultSummary.textContent = `المستوى: ${LEVELS[currentLevel].label} • الوقت المستغرق: ${elapsedSec} ثانية • المحاولات: ${tries}`;
-            claimStatus.textContent = 'جاري حفظ اسمك في قائمة الفصحاء...';
-            saveToLeaderboard({
-              player_name: playerName,
-              level: currentLevel,
-              duration_sec: elapsedSec,
-              tries
-            });
+            claimStatus.textContent = `أحسنت يا «${playerName}»! يمكنك بدء جولة جديدة الآن.`;
           }
         } else {
           const a = selectedLocal.btn;
@@ -764,65 +667,9 @@
       });
     });
 
-    const hasCloud = Boolean(SUPABASE_URL && SUPABASE_KEY);
-    boardMode.textContent = hasCloud ? 'مباشر للجميع' : 'وضع محلي مؤقت';
-
-    function getLocalBoard() {
-      try { return JSON.parse(localStorage.getItem(LOCAL_BOARD_KEY) || '[]'); }
-      catch { return []; }
-    }
-
-    function sortBoard(rows) {
-      const rank = { hard: 0, medium: 1 };
-      return [...rows].sort((a, b) =>
-        ((rank[a.level] ?? 9) - (rank[b.level] ?? 9)) ||
-        (a.duration_sec - b.duration_sec) ||
-        (a.tries - b.tries)
-      );
-    }
-
-    function renderLeaderboard(rows) {
-      const sorted = sortBoard(rows).slice(0, 25);
-      if (!sorted.length) {
-        boardBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#ded8c8;">لا يوجد فصحاء مسجّلون بعد — كن الأول!</td></tr>';
-        return;
-      }
-      boardBody.innerHTML = sorted.map((r, idx) => `
-        <tr>
-          <td class="rank-badge">${idx + 1}</td>
-          <td></td>
-          <td><span class="lvl-tag">${LEVELS[r.level]?.label || r.level}</span></td>
-          <td>${r.duration_sec}ث</td>
-          <td>${r.tries}</td>
-        </tr>
-      `).join('');
-      boardBody.querySelectorAll('tr').forEach((tr, i) => {
-        tr.children[1].textContent = sorted[i].player_name;
-      });
-    }
-
-    async function loadLeaderboard() {
-      if (!hasCloud) {
-        renderLeaderboard(getLocalBoard());
-        return;
-      }
-      try {
-        const res = await fetch(
-          `${SUPABASE_URL}/rest/v1/fusaha_leaderboard?select=player_name,level,duration_sec,tries&limit=100`,
-          { headers: { apikey: SUPABASE_KEY }, cache: 'no-store' }
-        );
-        if (!res.ok) throw new Error();
-        renderLeaderboard(await res.json());
-      } catch {
-        renderLeaderboard(getLocalBoard());
-      }
-    }
-
     document.getElementById('nextRoundBtn').addEventListener('click', startRound);
 
     prepareLockedBoard();
-    loadLeaderboard();
-    if (hasCloud) setInterval(loadLeaderboard, 5000);
   </script>
 </body>
 </html>
